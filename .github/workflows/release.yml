@@ -23,9 +23,10 @@ jobs:
           echo "Installed in catalog: $current, upstream: $tag"
           docker buildx imagetools inspect --raw "vaultwarden/server:$tag" | jq -e '[.manifests[].platform | select(.os=="linux") | .architecture] | contains(["arm64","amd64"])'
           python3 .github/update.py "$tag"
-          if git diff --quiet; then exit 0; fi
+          if git diff --quiet && [[ "$GITHUB_EVENT_NAME" != workflow_dispatch ]]; then exit 0; fi
           docker build --build-arg BUILD_VERSION="$tag" --build-arg BUILD_ARCH=amd64 -t vw-test vaultwarden
           docker run --rm --network none --entrypoint /opt/vaultwarden vw-test --version | grep -F "Vaultwarden $tag"
+          if git diff --quiet; then exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add vaultwarden/config.yaml vaultwarden/Dockerfile vaultwarden/CHANGELOG.md
