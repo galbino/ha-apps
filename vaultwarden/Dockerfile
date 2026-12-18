@@ -40,5 +40,3 @@ COPY rootfs /
 ARG BUILD_VERSION
 ARG BUILD_ARCH
 LABEL io.hass.type="addon" io.hass.version="${BUILD_VERSION}" io.hass.arch="${BUILD_ARCH}" org.opencontainers.image.source="https://github.com/galbino/ha-apps"
-COPY migrate /migrate
-ENTRYPOINT ["/bin/bash", "/migrate"]
